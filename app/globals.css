@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b1020;
+  --foreground: #f1f5f9;
+  --surface: #151d30;
+  --primary: #8b5cf6;
+  --secondary: #38bdf8;
+  --success: #34d399;
+  --border: #303b55;
+  --muted: #94a3b8;
 }
 
 @theme inline {
@@ -12,15 +18,310 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Global website appearance */
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      rgba(139, 92, 246, 0.13),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at bottom right,
+      rgba(56, 189, 248, 0.08),
+      transparent 40%
+    ),
+    #0b1020;
+
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+
+  font-family: var(--font-geist-sans),
+    "Segoe UI", Arial, sans-serif;
+
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Typography */
+
+h1 {
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+h2 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+h3,
+h4 {
+  letter-spacing: -0.3px;
+}
+
+/* Dashboard backgrounds */
+
+.bg-slate-950 {
+  background-color: #0b1020;
+}
+
+.bg-slate-900 {
+  background-color: #111827;
+}
+
+.bg-slate-800 {
+  background-color: #182136;
+}
+
+/* Dashboard cards */
+
+.rounded-xl,
+.rounded-lg {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.rounded-xl {
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.rounded-xl:hover {
+  border-color: #8b5cf6;
+}
+
+/* Buttons */
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.bg-blue-600,
+button.bg-cyan-600,
+button.bg-blue-500 {
+  background: linear-gradient(
+    135deg,
+    #7c3aed,
+    #6366f1
+  );
+
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
+}
+
+button.bg-blue-600:hover,
+button.bg-cyan-600:hover,
+button.bg-blue-500:hover {
+  background: linear-gradient(
+    135deg,
+    #8b5cf6,
+    #818cf8
+  );
+
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+}
+
+/* Input fields */
+
+input,
+select,
+textarea {
+  border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+/* Accent colors */
+
+.text-cyan-400 {
+  color: #a78bfa;
+}
+
+.text-cyan-300 {
+  color: #c4b5fd;
+}
+
+.text-blue-400 {
+  color: #a5b4fc;
+}
+
+.border-cyan-500,
+.border-cyan-600 {
+  border-color: #7c3aed;
+}
+
+.border-blue-500 {
+  border-color: #8b5cf6;
+}
+
+/* Expandable agent outputs */
+
+details summary {
+  transition: color 0.2s ease;
+}
+
+details summary:hover {
+  color: #c4b5fd;
+}
+
+pre {
+  background: rgba(0, 0, 0, 0.18);
+  padding: 12px;
+  border-radius: 10px;
+}
+
+/* Custom scrollbar */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b1020;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #514478;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8b5cf6;
+}
+
+::selection {
+  background: #7c3aed;
+  color: white;
+}
+
+/* Pomodoro timer */
+
+.pomodoro-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 240px;
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  padding: 18px;
+
+  background: linear-gradient(
+    145deg,
+    #1e1b35,
+    #151d30
+  );
+
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  border-radius: 18px;
+  text-align: center;
+
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(139, 92, 246, 0.08);
+
+  font-family: inherit;
+  z-index: 1000;
+}
+
+.pomodoro-container h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e9d5ff !important;
+}
+
+.pomodoro-container #timer {
+  font-size: 2.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+  color: #c4b5fd;
+  margin: 10px 0;
+}
+
+.pomodoro-container .controls button {
+  padding: 8px 12px;
+  margin: 3px;
+  border: none;
+  border-radius: 8px;
+
+  background: linear-gradient(
+    135deg,
+    #7c3aed,
+    #6366f1
+  );
+
+  color: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pomodoro-container .controls button:hover {
+  background: linear-gradient(
+    135deg,
+    #8b5cf6,
+    #818cf8
+  );
+}
+
+.pomodoro-container #status {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #a5b4fc;
+}
+
+/* Accessibility */
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+

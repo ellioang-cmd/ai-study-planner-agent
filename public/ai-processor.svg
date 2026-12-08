@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
+  <defs>
+    <radialGradient id="background">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#0b1020"/>
+    </radialGradient>
+
+    <linearGradient id="chip" x2="1" y2="1">
+      <stop stop-color="#581c87"/>
+      <stop offset="100%" stop-color="#17132e"/>
+    </linearGradient>
+
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="500" fill="url(#background)"/>
+
+  <g fill="none" stroke="#a855f7" stroke-width="2"
+     opacity=".65" filter="url(#glow)">
+    <path d="M0 80 H280 L390 190 H610"/>
+    <path d="M0 150 H230 L360 280 H610"/>
+    <path d="M0 390 H290 L420 260 H610"/>
+    <path d="M100 500 V430 L300 230 H610"/>
+    <path d="M500 0 V70 L650 220"/>
+    <path d="M750 0 V110"/>
+    <path d="M1000 60 H920 L830 150"/>
+    <path d="M1000 180 H850"/>
+    <path d="M1000 350 H920 L820 250"/>
+    <path d="M900 500 V400 L790 290"/>
+    <path d="M600 500 V410 L690 300"/>
+  </g>
+
+  <g fill="#d8b4fe" filter="url(#glow)">
+    <circle cx="280" cy="80" r="4"/>
+    <circle cx="230" cy="150" r="4"/>
+    <circle cx="290" cy="390" r="4"/>
+    <circle cx="500" cy="70" r="4"/>
+    <circle cx="920" cy="60" r="4"/>
+    <circle cx="920" cy="350" r="4"/>
+    <circle cx="600" cy="410" r="4"/>
+  </g>
+
+  <g transform="translate(740 240) rotate(-12)">
+
+    <g stroke="#c084fc" stroke-width="9"
+       stroke-linecap="round" filter="url(#glow)">
+      <path d="M-80 -100 V-130 M-40 -100 V-130
+               M0 -100 V-130 M40 -100 V-130 M80 -100 V-130"/>
+      <path d="M-80 100 V130 M-40 100 V130
+               M0 100 V130 M40 100 V130 M80 100 V130"/>
+      <path d="M-100 -80 H-130 M-100 -40 H-130
+               M-100 0 H-130 M-100 40 H-130 M-100 80 H-130"/>
+      <path d="M100 -80 H130 M100 -40 H130
+               M100 0 H130 M100 40 H130 M100 80 H130"/>
+    </g>
+
+    <rect x="-110" y="-110" width="220" height="220"
+          rx="25" fill="#100b24" stroke="#9333ea"
+          stroke-width="4" filter="url(#glow)"/>
+
+    <rect x="-95" y="-95" width="190" height="190"
+          rx="18" fill="url(#chip)" stroke="#e9d5ff"
+          stroke-width="3" filter="url(#glow)"/>
+
+    <rect x="-78" y="-78" width="156" height="156"
+          rx="12" fill="none" stroke="#a855f7"
+          stroke-width="1.5"/>
+
+    <text x="0" y="27" text-anchor="middle"
+          font-family="Arial, sans-serif"
+          font-size="80" font-weight="bold"
+          fill="#e9d5ff" filter="url(#glow)">AI</text>
+  </g>
+</svg>
