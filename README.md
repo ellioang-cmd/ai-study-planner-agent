@@ -252,3 +252,30 @@ Kean University
 Fall 2026
 
 Developed as an academic AI agentic system project.
+
+## Additional Dashboard Improvements
+
+The final application includes four additional
+assignment management features:
+
+- **Hide/Show Completed:** Toggles the visibility
+  of completed assignments without deleting them
+  or changing progress statistics.
+
+- **Delete Assignment:** Removes an individual
+  assignment after user confirmation.
+
+- **Clear Completed:** Removes all completed
+  assignments while preserving pending assignments.
+
+- **Reset Dashboard:** Clears saved assignments,
+  AI-generated study plans, agent activity logs,
+  and dashboard statistics after user confirmation.
+
+All four features were successfully tested locally.
+The updated application passed the production build
+and was successfully deployed to Vercel.
+
+These improvements enhance usability, assignment
+management, and presentation readiness without
+modifying the existing multi-agent architecture.
