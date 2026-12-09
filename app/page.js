@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 
 export default function Home() {
   const [assignments, setAssignments] = useState([]);
+  const [hideCompleted, setHideCompleted] = useState(false);
   const [task, setTask] = useState("");
   const [deadline, setDeadline] = useState("");
   const [hours, setHours] = useState(2);
@@ -193,8 +194,34 @@ const newAssignment = {
         : item
     ));
   }
+function deleteAssignment(id) {
+  if (window.confirm("Are you sure you want to delete this assignment?")) {
+    setAssignments((prev) =>
+      prev.filter((item) => item.id !== id)
+    );
+  }
+}
 
-  
+function clearCompletedAssignments() {
+  if (window.confirm("Are you sure you want to delete all completed assignments?")) {
+    setAssignments((prev) =>
+      prev.filter((item) => !item.completed)
+    );
+  }
+}
+
+function resetDashboard() {
+  if (agentLoading || chatLoading) return;
+
+  if (!window.confirm(
+    "Reset the entire dashboard? All assignments and AI results will be permanently deleted."
+  )) return;
+
+  localStorage.removeItem("studyAssignments");
+  localStorage.removeItem("studyAgentResults");
+
+  window.location.reload();
+}
 function getStudyPlan() {
   const pending = assignments
     .filter((item) => !item.completed)
@@ -309,6 +336,14 @@ const explanation =
             <a href="#assignments" className="rounded-full bg-white/10 px-4 py-2 text-white">Assignments</a>
             <a href="#planner" className="rounded-full bg-violet-600 px-4 py-2 text-white">AI Planner</a>
             <a href="#assistant" className="rounded-full bg-white/10 px-4 py-2 text-white">Study Assistant</a>
+            <button
+  type="button"
+  onClick={resetDashboard}
+  disabled={agentLoading || chatLoading}
+  className="rounded-full border border-red-500/40 bg-red-500/10 px-4 py-2 text-red-400 hover:bg-red-500/20 disabled:opacity-40"
+>
+  Reset Dashboard
+</button>
           </nav>
         </header>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -378,15 +413,36 @@ const explanation =
         </section>
 
         <section className="rounded-2xl border border-violet-400/20 bg-[#151d30] p-6 shadow-lg mb-8">
-          <h2 className="text-2xl font-semibold mb-4">
-            My Assignments
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h2 className="text-2xl font-semibold">
+    My Assignments
+  </h2>
+
+  <button
+    type="button"
+    onClick={() => setHideCompleted(!hideCompleted)}
+    className="rounded-lg border border-violet-400/40 bg-violet-500/10 px-3 py-2 text-sm font-semibold text-violet-300 hover:bg-violet-500/20"
+  >
+   {hideCompleted ? "Show Completed" : "Hide Completed"}
+</button>
+
+<button
+  type="button"
+  onClick={clearCompletedAssignments}
+  disabled={completedCount === 0}
+  className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
+>
+  Clear Completed
+</button>
+</div>
 
           {assignments.length === 0 ? (
             <p className="text-slate-400">No assignments yet.</p>
           ) : (
             <div className="space-y-3">
-              {assignments.map((item) => (
+              {assignments
+  .filter((item) => !hideCompleted || !item.completed)
+  .map((item) => (
                 <div
                   key={item.id}
                   className="flex items-center gap-3 rounded-lg bg-[#202a40] p-4"
@@ -413,9 +469,18 @@ style={{
     className="text-sm font-semibold mt-1"
     style={{ color: getPriority(item).color }}
   >
-    {getPriority(item).label}
+       {getPriority(item).label}
   </p>
 </div>
+
+<button
+  type="button"
+  onClick={() => deleteAssignment(item.id)}
+  className="ml-auto rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400 hover:bg-red-500/20"
+>
+  Delete
+</button>
+
                 </div>
               ))}
             </div>
