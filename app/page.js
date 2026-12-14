@@ -2,14 +2,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
+import AssignmentUploader from "./components/AssignmentUploader";
+import AcademicCalendar from "./components/AcademicCalendar";
 export default function Home() {
   const [assignments, setAssignments] = useState([]);
   const [hideCompleted, setHideCompleted] = useState(false);
-  const [task, setTask] = useState("");
-  const [deadline, setDeadline] = useState("");
+
   const [hours, setHours] = useState(2);
-  const [difficulty, setDifficulty] = useState("Medium");
+
   const [chatMessage, setChatMessage] = useState("");
 const [chatReply, setChatReply] = useState("");
 const [chatLoading, setChatLoading] = useState(false);
@@ -37,7 +37,7 @@ useEffect(() => {
     setAgentDataLoaded(true);
   }
 }, []);
-  
+
 const [loaded, setLoaded] = useState(false);
 
 useEffect(() => {
@@ -90,7 +90,7 @@ useEffect(() => {
   }
 }, [assignments, loaded]);
 
-  
+
 async function askGemini(e) {
   e.preventDefault();
 
@@ -125,24 +125,42 @@ async function askGemini(e) {
   }
 }
 
-  function addAssignment(e) {
-    e.preventDefault();
 
-    if (!task.trim() || !deadline) return;
 
-    
-const newAssignment = {
-  id: crypto.randomUUID(),
-  name: task.trim(),
-  deadline,
-  difficulty,
-  completed: false,
-};
+function saveAnalyzedAssignment(analysis) {
+  const newAssignment = {
+    id: crypto.randomUUID(),
+    name: analysis.title.trim(),
+    course: analysis.course,
+    assignedDate: analysis.assignedDate || "",
+    deadline: analysis.dueDate,
+    dueTime: analysis.dueTime || "",
+    difficulty: analysis.difficulty,
+    completed: false,
 
-    setAssignments([...assignments, newAssignment]);
-    setTask("");
-    setDeadline("");
-  }
+    summary: analysis.summary,
+    estimatedHours: analysis.estimatedHours || null,
+
+    aiPermission: analysis.aiPermission || "Unknown",
+    aiPolicyEvidence: analysis.aiPolicyEvidence || "",
+    aiPolicyExplanation: analysis.aiPolicyExplanation || "",
+
+    requiredSoftware: analysis.requiredSoftware || [],
+    requirements: analysis.requirements || [],
+    deliverables: analysis.deliverables || [],
+    checklist: analysis.checklist || [],
+    completedChecklist: [],
+    setupCommands: analysis.setupCommands || [],
+
+    source: "PDF Upload",
+  };
+
+  setAssignments((previous) => [
+    ...previous,
+    newAssignment,
+  ]);
+}
+
   async function generateAgentPlan() {
   setAgentLoading(true);
   setAgentError("");
@@ -251,7 +269,7 @@ function getStudyPlan() {
       priority = "Medium";
       weight = 2;
     }
-    
+
 const difficultyWeight = {
   Easy: 1,
   Medium: 1.5,
@@ -271,7 +289,7 @@ weight = weight * (difficultyWeight[item.difficulty] || 1.5);
   return tasks.map((item, index) => {
     const studyTime =
       Math.round((hours * item.weight / totalWeight) * 10) / 10;
-      
+
 const difficultyLevel = item.difficulty || "Medium";
 
 const explanation =
@@ -288,7 +306,7 @@ const explanation =
         ? "Due today"
         : `Due in ${item.daysLeft} day(s)`;
 
-    
+
     return `${index + 1}. ${item.name}
     Priority: ${item.priority}
     Difficulty: ${difficultyLevel}
@@ -299,7 +317,7 @@ const explanation =
      });
     }
 
-    
+
   const completedCount = assignments.filter(item => item.completed).length;
   const pendingCount = assignments.length - completedCount;
   const progress = assignments.length ? Math.round(completedCount / assignments.length * 100) : 0;
@@ -363,54 +381,26 @@ const explanation =
           <PriorityOverview assignments={assignments} />
         </div>
         <PomodoroTimer />
+
+        <AssignmentUploader
+  onSaveAssignment={saveAnalyzedAssignment}
+/>
+          <AcademicCalendar
+  assignments={assignments}
+  onUpdateAssignment={(id, updates) => {
+    setAssignments((previous) =>
+      previous.map((assignment) =>
+        assignment.id === id
+          ? { ...assignment, ...updates }
+          : assignment
+      )
+    );
+  }}
+/>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6 items-start">
           <div className="min-w-0" id="assignments">
-        <section className="rounded-2xl border border-violet-400/20 bg-[#151d30] p-6 shadow-lg mb-8">
-          <h2 className="text-2xl font-semibold mb-5">
-            Add Assignment
-          </h2>
 
-          <form onSubmit={addAssignment} className="space-y-4">
-            <input
-              className="w-full rounded-lg bg-[#202a40] p-3"
-              placeholder="Assignment name"
-              value={task}
-              onChange={(e) => setTask(e.target.value)}
-              required
-            />
-              
-            <div>
-            <label className="mb-2 block text-sm text-slate-300">
-            Assignment Difficulty
-          </label>
 
-           <select
-           value={difficulty}
-           onChange={(e) => setDifficulty(e.target.value)}
-           className="w-full rounded-lg bg-[#202a40] p-3 text-white"
-            >
-           <option value="Easy">Easy</option>
-           <option value="Medium">Medium</option>
-           <option value="Hard">Hard</option>
-           </select>
-            </div>
-
-            <input
-              type="date"
-              className="w-full rounded-lg bg-[#202a40] p-3"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              required
-            />
-
-            <button
-              type="submit"
-              className="rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3 font-bold text-white"
-            >
-              Add Assignment
-            </button>
-          </form>
-        </section>
 
         <section className="rounded-2xl border border-violet-400/20 bg-[#151d30] p-6 shadow-lg mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -687,7 +677,7 @@ style={{
 )}
           <div className="space-y-3">
             {getStudyPlan().map((recommendation, index) => (
-              
+
           <div
            key={index}
           className="whitespace-pre-line rounded-lg border border-violet-500/25 bg-[#202a40] p-4 leading-7"
@@ -698,7 +688,7 @@ style={{
             ))}
           </div>
         </section>
-        
+
 <section id="assistant" className="mt-8 rounded-2xl border border-violet-400/20 bg-[#151d30] p-6 shadow-lg">
   <h2 className="mb-4 text-2xl font-semibold text-violet-300">
     Ask Gemini AI Study Assistant
