@@ -4,6 +4,49 @@ import { PDFParse } from "pdf-parse";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
+
+function isTemporaryError(error) {
+  const status = Number(
+    error?.status || error?.code || 0
+  );
+
+  const message = String(error?.message || "");
+
+  return (
+    [429, 500, 502, 503, 504].includes(status) ||
+    /\b(429|500|502|503|504)\b|UNAVAILABLE|high demand/i.test(message)
+  );
+}
+
+async function generateWithRetry(ai, options) {
+  const MAX_ATTEMPTS = 3;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      console.log(
+        `[Assignment Agent] Gemini attempt ${attempt}/${MAX_ATTEMPTS}`
+      );
+
+      return await ai.models.generateContent(options);
+
+    } catch (error) {
+      if (!isTemporaryError(error) || attempt === MAX_ATTEMPTS) {
+        throw error;
+      }
+
+      const delay = attempt * 2000;
+
+      console.warn(
+        `[Assignment Agent] Temporary API failure. Retrying in ${delay}ms.`
+      );
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, delay)
+      );
+    }
+  }
+}
 
 export async function POST(request) {
   let parser;
@@ -74,7 +117,7 @@ export async function POST(request) {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    const response = await ai.models.generateContent({
+    const response = await generateWithRetry(ai, {
       model: "gemini-3.5-flash-lite",
 
       config: {
@@ -191,11 +234,23 @@ Use HH:mm for known times.
       error.message
     );
 
-    return NextResponse.json(
-      { error: "Unable to analyze the assignment PDF." },
-      { status: 500 }
-    );
+    if (isTemporaryError(error)) {
+  return NextResponse.json(
+    {
+      error:
+        "The AI service is temporarily unavailable. Please try analyzing your assignment again in a moment.",
+    },
+    { status: 503 }
+  );
+}
 
+return NextResponse.json(
+  {
+    error:
+      "Unable to analyze the assignment PDF. Please try again or upload another PDF.",
+  },
+  { status: 500 }
+);
   } finally {
     if (parser) {
       await parser.destroy().catch(() => {});
